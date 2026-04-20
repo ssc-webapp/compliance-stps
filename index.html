@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Archivo STPS — SSC Gourmet</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #fafaf7;
+    --paper:     #ffffff;
+    --ink:       #1a1a1a;
+    --ink-soft:  #3a3a3a;
+    --muted:     #7a7a7a;
+    --line:      #e0e0dc;
+    --line-soft: #efefea;
+
+    --accent1: #d4a017;
+    --accent2: #1e5f8f;
+    --accent3: #c65d2e;
+    --accent4: #2d7a4f;
+    --accent5: #6b4c8f;
+
+    --ok-bg:     #e8f3e8;
+    --ok-ink:    #2d7a4f;
+    --warn-bg:   #fbeedb;
+    --warn-ink:  #a85a1a;
+    --err-bg:    #fae1e1;
+    --err-ink:   #9c2e2e;
+    --pend-bg:   #f2eedc;
+    --pend-ink:  #7a6520;
+
+    --r: 4px;
+
+    --font-display: 'Bebas Neue', 'Arial Black', Arial, sans-serif;
+    --font-body:    'Montserrat', Arial, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.55;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     LANDING SCREEN
+  ══════════════════════════════════════════════════════════════════════ */
+  .landing {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .landing.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+
+  .landing-header {
+    padding: 32px 40px 20px;
+    border-bottom: 2px solid var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .landing-logo {
+    width: 56px;
+    height: 56px;
+    background: var(--ink);
+    color: var(--paper);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 28px;
+    letter-spacing: 0.02em;
+    border-radius: 2px;
+  }
+  .landing-brand {
+    font-family: var(--font-display);
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .landing-name {
+    font-family: var(--font-display);
+    font-size: 32px;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .landing-exp {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.5;
+  }
+
+  .landing-body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 32px;
+  }
+  .landing-inner { max-width: 760px; width: 100%; }
+
+  .step-dots {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 40px;
+  }
+  .step-dot {
+    width: 36px;
+    height: 4px;
+    background: var(--line);
+    border-radius: 99px;
+    transition: all 0.3s;
+  }
+  .step-dot.active { background: var(--ink); width: 56px; }
+  .step-dot.done   { background: var(--ok-ink); }
+
+  .step { display: none; }
+  .step.active { display: block; animation: fadeSlide 0.4s ease; }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-label {
+    font-family: var(--font-display);
+    font-size: 13px;
+    letter-spacing: 0.25em;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .step-title {
+    font-family: var(--font-display);
+    font-size: clamp(38px, 5.5vw, 58px);
+    letter-spacing: 0.02em;
+    line-height: 0.95;
+    color: var(--ink);
+    margin-bottom: 20px;
+  }
+  .step-desc {
+    font-size: 17px;
+    color: var(--ink-soft);
+    line-height: 1.65;
+    margin-bottom: 28px;
+    max-width: 620px;
+  }
+  .step-desc strong { color: var(--ink); font-weight: 600; }
+
+  .name-input-wrap { max-width: 480px; margin-bottom: 20px; }
+  .name-label {
+    font-family: var(--font-display);
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: block;
+  }
+  .name-input {
+    width: 100%;
+    padding: 18px 20px;
+    font-size: 20px;
+    font-family: var(--font-body);
+    border: 2px solid var(--line);
+    border-radius: var(--r);
+    background: var(--paper);
+    color: var(--ink);
+    transition: border-color 0.2s;
+  }
+  .name-input:focus { outline: none; border-color: var(--ink); }
+  .name-hint { font-size: 13px; color: var(--muted); margin-top: 10px; }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .feature-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 22px 20px;
+    border-radius: var(--r);
+  }
+  .feature-num {
+    font-family: var(--font-display);
+    font-size: 42px;
+    color: var(--line);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .feature-card h4 {
+    font-family: var(--font-display);
+    font-size: 20px;
+    letter-spacing: 0.03em;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .feature-card p {
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+
+  .demo-cajon {
+    border: 2px solid var(--ink);
+    padding: 6px;
+    background: var(--paper);
+    margin-bottom: 28px;
+  }
+  .demo-sep {
+    padding: 11px 16px;
+    border-left: 5px solid;
+    background: var(--bg);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+  }
+  .demo-sep:last-child { margin-bottom: 0; }
+  .demo-sep-code {
+    font-family: var(--font-display);
+    font-size: 18px;
+    letter-spacing: 0.04em;
+    min-width: 32px;
+    color: var(--ink);
+  }
+  .demo-sep-name { flex: 1; color: var(--ink-soft); }
+  .demo-sep-count {
+    font-family: var(--font-display);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+
+  .color-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .color-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    font-size: 13px;
+  }
+  .color-chip-dot { width: 14px; height: 14px; border-radius: 2px; }
+  .color-chip .name {
+    font-family: var(--font-display);
+    letter-spacing: 0.04em;
+    font-size: 14px;
+  }
+
+  .step-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 36px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .btn {
+    font-family: var(--font-display);
+    font-size: 18px;
+    letter-spacing: 0.06em;
+    padding: 14px 32px;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+    border-radius: var(--r);
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .btn.primary { background: var(--ink); color: var(--paper); }
+  .btn.primary:hover { background: #000; }
+
+  .btn-skip {
+    margin-left: auto;
+    font-size: 13px;
+    font-family: var(--font-body);
+    color: var(--muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    padding: 8px;
+  }
+  .btn-skip:hover { color: var(--ink); text-decoration: underline; }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     APP
+  ══════════════════════════════════════════════════════════════════════ */
+  .masthead {
+    background: var(--paper);
+    border-bottom: 2px solid var(--ink);
+    padding: 24px 40px 18px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .masthead-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .brand-sub {
+    font-family: var(--font-display);
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .brand-title {
+    font-family: var(--font-display);
+    font-size: clamp(26px, 3.2vw, 36px);
+    letter-spacing: 0.03em;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .brand-exp {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top: 8px;
+  }
+
+  .user-chip {
+    font-size: 13px;
+    color: var(--muted);
+    padding: 8px 14px;
+    background: var(--line-soft);
+    border-radius: var(--r);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .user-chip strong { color: var(--ink); font-weight: 600; }
+  .user-chip button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 11px;
+    padding: 0;
+    text-decoration: underline;
+  }
+  .user-chip button:hover { color: var(--ink); }
+
+  .progress-card {
+    margin-left: auto;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 12px 18px;
+    border-radius: var(--r);
+    min-width: 220px;
+  }
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .progress-label {
+    font-family: var(--font-display);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .progress-count {
+    font-family: var(--font-display);
+    font-size: 22px;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+  }
+  .progress-track {
+    height: 6px;
+    background: var(--line-soft);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--ink);
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .sync-bar {
+    max-width: 1040px;
+    margin: 10px auto 0;
+    padding: 6px 12px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+  }
+  .sync-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: background 0.2s;
+  }
+  .sync-dot.ok      { background: var(--ok-ink); }
+  .sync-dot.loading { background: var(--warn-ink); animation: pulse 1s infinite; }
+  .sync-dot.error   { background: var(--err-ink); }
+  @keyframes pulse { 50% { opacity: 0.3; } }
+
+  .container { max-width: 1040px; margin: 0 auto; padding: 32px 40px 80px; }
+
+  .info-card {
+    background: var(--paper);
+    border-left: 4px solid var(--ink);
+    padding: 20px 26px;
+    margin-bottom: 36px;
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+  }
+  .info-card .ic {
+    font-size: 26px;
+    flex-shrink: 0;
+    line-height: 1;
+    margin-top: 2px;
+  }
+  .info-card h3 {
+    font-family: var(--font-display);
+    font-size: 20px;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+  .info-card p {
+    font-size: 15px;
+    color: var(--ink-soft);
+    line-height: 1.65;
+  }
+  .info-card strong { color: var(--ink); font-weight: 600; }
+
+  .cajon-map {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 24px 28px;
+    margin-bottom: 40px;
+  }
+  .cajon-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .cajon-visual {
+    border: 2px solid var(--ink);
+    padding: 5px;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .cajon-separator {
+    background: var(--paper);
+    padding: 11px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-left: 5px solid;
+    font-size: 14px;
+  }
+  .sep-tag {
+    font-family: var(--font-display);
+    font-size: 20px;
+    letter-spacing: 0.04em;
+    min-width: 34px;
+  }
+  .sep-name { color: var(--ink); font-weight: 500; }
+  .sep-count {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: var(--font-display);
+    letter-spacing: 0.1em;
+  }
+  .cajon-foot {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 16px;
+    line-height: 1.65;
+  }
+  .cajon-foot strong { color: var(--ink-soft); }
+
+  .filter-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+  .filter-tab {
+    background: none;
+    border: none;
+    padding: 12px 22px;
+    font-family: var(--font-display);
+    font-size: 16px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+    text-transform: uppercase;
+    transition: all 0.15s;
+  }
+  .filter-tab:hover { color: var(--ink); }
+  .filter-tab.active {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+  .filter-tab .count {
+    background: var(--line-soft);
+    padding: 2px 8px;
+    border-radius: 99px;
+    margin-left: 6px;
+    font-size: 12px;
+    font-family: var(--font-body);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .nom-section { margin-bottom: 48px; }
+  .nom-head {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+  .nom-tag {
+    font-family: var(--font-display);
+    font-size: 15px;
+    letter-spacing: 0.14em;
+    padding: 5px 12px;
+    border-radius: 2px;
+    color: var(--paper);
+    text-transform: uppercase;
+  }
+  .nom-title {
+    font-family: var(--font-display);
+    font-size: 24px;
+    letter-spacing: 0.03em;
+    color: var(--ink);
+  }
+  .nom-sub {
+    margin-left: auto;
+    font-family: var(--font-display);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .n017 .nom-tag { background: var(--accent1); }
+  .n019 .nom-tag { background: var(--accent2); }
+  .n030 .nom-tag { background: var(--accent3); }
+  .n040 .nom-tag { background: var(--accent4); }
+  .n050 .nom-tag { background: var(--accent5); }
+
+  .separator-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    margin-bottom: 14px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .separator-card:hover { border-color: var(--ink-soft); }
+  .separator-card.complete {
+    background: var(--ok-bg);
+    border-color: var(--ok-ink);
+  }
+
+  .separator-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 22px;
+    cursor: pointer;
+    user-select: none;
+    border-left: 5px solid;
+  }
+  .n017 .separator-head { border-left-color: var(--accent1); }
+  .n019 .separator-head { border-left-color: var(--accent2); }
+  .n030 .separator-head { border-left-color: var(--accent3); }
+  .n040 .separator-head { border-left-color: var(--accent4); }
+  .n050 .separator-head { border-left-color: var(--accent5); }
+
+  .sep-code {
+    font-family: var(--font-display);
+    font-size: 24px;
+    letter-spacing: 0.04em;
+    min-width: 42px;
+    color: var(--ink);
+  }
+  .sep-info { flex: 1; }
+  .sep-label {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .separator-card.complete .sep-label {
+    text-decoration: line-through;
+    color: var(--ok-ink);
+  }
+  .sep-etiqueta {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    margin-top: 3px;
+    font-family: 'Courier New', monospace;
+  }
+  .sep-count-tag {
+    font-family: var(--font-display);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    padding: 4px 10px;
+    border-radius: 2px;
+    background: var(--line-soft);
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .sep-toggle {
+    color: var(--muted);
+    font-size: 11px;
+    transition: transform 0.25s;
+  }
+  .separator-card.open .sep-toggle { transform: rotate(180deg); }
+
+  .separator-body {
+    display: none;
+    padding: 4px 22px 18px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .separator-card.open .separator-body { display: block; }
+
+  .item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line-soft);
+    display: flex;
+    gap: 16px;
+  }
+  .item:last-child { border-bottom: none; }
+
+  .item-check {
+    width: 26px;
+    height: 26px;
+    border-radius: 4px;
+    border: 2px solid var(--line);
+    flex-shrink: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.18s;
+    margin-top: 2px;
+    background: var(--paper);
+    font-size: 15px;
+    color: var(--paper);
+    font-weight: 700;
+  }
+  .item-check:hover { border-color: var(--ink); }
+  .item.checked .item-check {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .item-body { flex: 1; min-width: 0; }
+  .item-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.4;
+    margin-bottom: 4px;
+    word-wrap: break-word;
+  }
+  .item.checked .item-title {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+  .item-desc {
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    margin-top: 5px;
+  }
+  .item-action {
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    margin-top: 8px;
+    padding: 10px 14px;
+    background: var(--bg);
+    border-left: 3px solid var(--line);
+    font-style: italic;
+  }
+
+  .item-meta {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .status-chip {
+    font-family: var(--font-display);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    padding: 4px 10px;
+    border-radius: 2px;
+    white-space: nowrap;
+    text-transform: uppercase;
+  }
+  .st-Pendiente, .st-Tramitar   { background: var(--pend-bg); color: var(--pend-ink); }
+  .st-Llenar, .st-Conseguir     { background: var(--warn-bg); color: var(--warn-ink); }
+  .st-Corregir                  { background: var(--err-bg);  color: var(--err-ink); }
+  .st-Listo, .st-Disponible     { background: var(--ok-bg);   color: var(--ok-ink); }
+  .st-En\.proceso               { background: var(--line-soft); color: var(--ink-soft); }
+
+  .meta-text {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .meta-text .meta-label {
+    font-family: var(--font-display);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    margin-right: 3px;
+  }
+
+  .item-controls {
+    display: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .item.expanded .item-controls { display: flex; }
+
+  .ctrl-btn {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 6px 14px;
+    font-size: 12px;
+    font-family: var(--font-display);
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+  .ctrl-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .ctrl-btn.primary {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .ctrl-btn.primary:hover { background: #000; }
+
+  .ctrl-select, .ctrl-input {
+    font-family: var(--font-body);
+    font-size: 13px;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: var(--paper);
+    color: var(--ink);
+    min-width: 120px;
+  }
+  .ctrl-input.wide { flex: 1; min-width: 220px; }
+
+  .item-expand-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 11px;
+    cursor: pointer;
+    padding: 6px 0 0;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-family: var(--font-display);
+    margin-top: 5px;
+  }
+  .item-expand-btn:hover { color: var(--ink); }
+
+  .foot-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 60px;
+    flex-wrap: wrap;
+  }
+  .foot-btn {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    font-family: var(--font-display);
+    font-size: 14px;
+    padding: 10px 22px;
+    border-radius: 2px;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+  .foot-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 26, 26, 0.55);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--paper);
+    padding: 32px 36px;
+    max-width: 540px;
+    width: 100%;
+    border-radius: var(--r);
+  }
+  .modal h2 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    letter-spacing: 0.04em;
+    margin-bottom: 12px;
+  }
+  .modal p {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+  .modal input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    font-size: 14px;
+    font-family: 'Courier New', monospace;
+    margin-bottom: 18px;
+  }
+  .modal-btns { display: flex; gap: 10px; justify-content: flex-end; }
+
+  @media (max-width: 700px) {
+    .masthead { padding: 18px 20px 14px; }
+    .container { padding: 24px 20px 60px; }
+    .landing-header { padding: 20px 20px 16px; }
+    .landing-body { padding: 32px 20px; }
+    .progress-card { width: 100%; min-width: unset; margin-left: 0; }
+    .nom-sub, .sep-etiqueta { display: none; }
+    .btn { font-size: 16px; padding: 12px 24px; }
+    .landing-exp { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════════════ -->
+<!-- LANDING / TOUR                                                        -->
+<!-- ════════════════════════════════════════════════════════════════════ -->
+<div class="landing" id="landing">
+
+  <div class="landing-header">
+    <div class="landing-logo">SSC</div>
+    <div>
+      <div class="landing-brand">Compliance STPS</div>
+      <div class="landing-name">Archivo Físico</div>
+    </div>
+    <div class="landing-exp">
+      Expediente 261/000313/2026<br>
+      SSC Gourmet Distribution · 9 trabajadores
+    </div>
+  </div>
+
+  <div class="landing-body">
+    <div class="landing-inner">
+
+      <div class="step-dots">
+        <div class="step-dot active" data-step="0"></div>
+        <div class="step-dot" data-step="1"></div>
+        <div class="step-dot" data-step="2"></div>
+        <div class="step-dot" data-step="3"></div>
+        <div class="step-dot" data-step="4"></div>
+      </div>
+
+      <!-- STEP 0 -->
+      <div class="step active" data-step="0">
+        <div class="step-label">Paso 1 de 5</div>
+        <h1 class="step-title">Antes de empezar,<br>¿cómo te llamas?</h1>
+        <p class="step-desc">
+          Tu nombre quedará registrado como <strong>responsable de los cambios</strong> que hagas en el expediente. Esto ayuda a que varias personas puedan trabajar sobre el mismo checklist sin perder el rastro de quién actualizó qué.
+        </p>
+        <div class="name-input-wrap">
+          <label class="name-label" for="nameField">Tu nombre completo</label>
+          <input type="text" id="nameField" class="name-input" placeholder="Ej: Aarón de la Trinidad Hernández" autocomplete="name">
+          <div class="name-hint">Se guarda en este navegador. Puedes cambiarlo cuando quieras desde la barra superior.</div>
+        </div>
+        <div class="step-actions">
+          <button class="btn primary" onclick="nextStep()">Continuar →</button>
+          <button class="btn-skip" onclick="skipTour()">Saltar introducción</button>
+        </div>
+      </div>
+
+      <!-- STEP 1 -->
+      <div class="step" data-step="1">
+        <div class="step-label">Paso 2 de 5 · El contexto</div>
+        <h1 class="step-title">Todo en<br>un solo cajón.</h1>
+        <p class="step-desc">
+          En febrero la STPS inspeccionó SSC Gourmet y detectó <strong>63 medidas administrativas</strong> a resolver en 3 Normas Oficiales Mexicanas (NOM-017, NOM-019 y NOM-030). De esas, <strong>50 aplican</strong> a una empresa de 9 trabajadores.
+        </p>
+        <p class="step-desc">
+          Para no perder nada, todo el expediente físico vive en <strong>una sola carpeta de argollas con separadores numerados</strong>, guardada en un cajón con llave. Este checklist es tu mapa.
+        </p>
+        <div class="step-actions">
+          <button class="btn" onclick="prevStep()">← Atrás</button>
+          <button class="btn primary" onclick="nextStep()">Continuar →</button>
+          <button class="btn-skip" onclick="skipTour()">Saltar</button>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step" data-step="2">
+        <div class="step-label">Paso 3 de 5 · El orden</div>
+        <h1 class="step-title">10 separadores,<br>5 colores.</h1>
+        <p class="step-desc">
+          Cada color representa una NOM o tipo de documento. Los separadores van numerados <strong>en orden físico</strong>: del 1A hasta el 5. Así sabes dónde va cada papel con solo ver el código.
+        </p>
+        <div class="demo-cajon">
+          <div class="demo-sep" style="border-left-color: var(--accent1);">
+            <span class="demo-sep-code">1A</span>
+            <span class="demo-sep-name">Análisis de Riesgos EPP</span>
+            <span class="demo-sep-count">NOM-017</span>
+          </div>
+          <div class="demo-sep" style="border-left-color: var(--accent1);">
+            <span class="demo-sep-code">1B</span>
+            <span class="demo-sep-name">Procedimientos de EPP</span>
+            <span class="demo-sep-count">NOM-017</span>
+          </div>
+          <div class="demo-sep" style="border-left-color: var(--accent2);">
+            <span class="demo-sep-code">2A</span>
+            <span class="demo-sep-name">Acta Constitutiva Comisión</span>
+            <span class="demo-sep-count">NOM-019</span>
+          </div>
+          <div class="demo-sep" style="border-left-color: var(--accent3);">
+            <span class="demo-sep-code">3B</span>
+            <span class="demo-sep-name">Diagnóstico SST</span>
+            <span class="demo-sep-count">NOM-030</span>
+          </div>
+          <div class="demo-sep" style="border-left-color: var(--accent4);">
+            <span class="demo-sep-code">4A</span>
+            <span class="demo-sep-name">Acta de Inspección STPS</span>
+            <span class="demo-sep-count">Generales</span>
+          </div>
+        </div>
+        <div class="color-legend">
+          <div class="color-chip"><span class="color-chip-dot" style="background:var(--accent1);"></span><span class="name">NOM-017</span></div>
+          <div class="color-chip"><span class="color-chip-dot" style="background:var(--accent2);"></span><span class="name">NOM-019</span></div>
+          <div class="color-chip"><span class="color-chip-dot" style="background:var(--accent3);"></span><span class="name">NOM-030</span></div>
+          <div class="color-chip"><span class="color-chip-dot" style="background:var(--accent4);"></span><span class="name">Generales</span></div>
+          <div class="color-chip"><span class="color-chip-dot" style="background:var(--accent5);"></span><span class="name">Respaldo</span></div>
+        </div>
+        <div class="step-actions">
+          <button class="btn" onclick="prevStep()">← Atrás</button>
+          <button class="btn primary" onclick="nextStep()">Continuar →</button>
+          <button class="btn-skip" onclick="skipTour()">Saltar</button>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step" data-step="3">
+        <div class="step-label">Paso 4 de 5 · Cómo usarlo</div>
+        <h1 class="step-title">Un click<br>y queda guardado.</h1>
+        <p class="step-desc">
+          Cada ítem tiene un <strong>checkbox</strong>. Lo marcas al momento de meter físicamente el papel al separador correspondiente — no antes, no después.
+        </p>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="feature-num">01</div>
+            <h4>Marca rápida</h4>
+            <p>Click en el checkbox para marcar como listo. Se guarda automáticamente en Google Sheets.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-num">02</div>
+            <h4>Detalles + Notas</h4>
+            <p>El botón "+ Editar / Notas" abre más opciones: cambiar estatus a "Corregir", "Llenar", etc. y agregar observaciones.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-num">03</div>
+            <h4>Filtros</h4>
+            <p>Cambia entre "Todos", "Por hacer", "Corregir" o "Listos" para enfocarte en lo que sigue.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-num">04</div>
+            <h4>Trabajo en equipo</h4>
+            <p>Tu nombre y la hora quedan registrados en cada cambio. Varias personas pueden usar el mismo link.</p>
+          </div>
+        </div>
+        <div class="step-actions">
+          <button class="btn" onclick="prevStep()">← Atrás</button>
+          <button class="btn primary" onclick="nextStep()">Continuar →</button>
+          <button class="btn-skip" onclick="skipTour()">Saltar</button>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="step" data-step="4">
+        <div class="step-label">Paso 5 de 5 · Todo listo</div>
+        <h1 class="step-title">Vamos<br>a empezar.</h1>
+        <p class="step-desc">
+          <strong>Sugerencia para arrancar:</strong> empieza por la sección de NOM-017 (color amarillo). Abre el separador 1A, revisa los documentos que ya existen, y ve palomeando cada uno conforme lo vayas acomodando físicamente en la carpeta.
+        </p>
+        <p class="step-desc">
+          Si en algún momento quieres volver a ver este tour, hay un botón en la parte inferior de la página.
+        </p>
+        <div class="step-actions">
+          <button class="btn" onclick="prevStep()">← Atrás</button>
+          <button class="btn primary" onclick="finishTour()">Entrar al checklist →</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════ -->
+<!-- APP                                                                   -->
+<!-- ════════════════════════════════════════════════════════════════════ -->
+<div class="masthead">
+  <div class="masthead-inner">
+    <div>
+      <div class="brand-sub">Archivo físico · Compliance STPS</div>
+      <div class="brand-title">Expediente 261/000313/2026</div>
+      <div class="brand-exp">SSC Gourmet Distribution · 9 trabajadores</div>
+    </div>
+    <div class="user-chip" id="userChip">
+      <span>👤</span>
+      <strong id="userName">—</strong>
+      <button onclick="changeUserName()" title="Cambiar nombre">cambiar</button>
+    </div>
+    <div class="progress-card">
+      <div class="progress-top">
+        <span class="progress-label">Avance</span>
+        <span class="progress-count" id="progressCount">0 / 0</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+    </div>
+  </div>
+  <div class="sync-bar">
+    <span class="sync-dot" id="syncDot"></span>
+    <span id="syncText">Esperando configuración…</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="info-card">
+    <div class="ic">📂</div>
+    <div>
+      <h3>Un cajón, un expediente, separadores numerados</h3>
+      <p>
+        Todo el expediente vive en <strong>una sola carpeta tamaño oficio con separadores numerados</strong>, guardada en el cajón con llave. Cada separador tiene una etiqueta con el código (1A, 1B, 2A…) y el número de documentos que debe contener. <strong>Marca cada documento al momento de meterlo</strong> al separador correspondiente.
+      </p>
+    </div>
+  </div>
+
+  <div class="cajon-map">
+    <div class="cajon-title">🗄️ Orden dentro de la carpeta única</div>
+    <div class="cajon-visual" id="cajonVisual"></div>
+    <p class="cajon-foot">
+      <strong>Materiales sugeridos:</strong> 1 carpeta de argollas de 3" · 10 separadores de plástico con pestaña · hojas protectoras para documentos firmados · 1 USB dentro de una bolsita zip al final de la carpeta.
+    </p>
+  </div>
+
+  <div class="filter-tabs" id="filterTabs">
+    <button class="filter-tab active" data-filter="all">Todos <span class="count" id="cnt-all">0</span></button>
+    <button class="filter-tab" data-filter="pendiente">Por hacer <span class="count" id="cnt-pend">0</span></button>
+    <button class="filter-tab" data-filter="corregir">Corregir <span class="count" id="cnt-corr">0</span></button>
+    <button class="filter-tab" data-filter="listo">Listos <span class="count" id="cnt-listo">0</span></button>
+  </div>
+
+  <div id="content"></div>
+
+  <div class="foot-actions">
+    <button class="foot-btn" onclick="loadData()">↻ Recargar desde Sheets</button>
+    <button class="foot-btn" onclick="showTour()">Ver tour de nuevo</button>
+    <button class="foot-btn" onclick="openConfig()">⚙ Configurar backend</button>
+  </div>
+
+</div>
+
+<div class="modal-overlay" id="configModal">
+  <div class="modal">
+    <h2>Conectar con Google Sheets</h2>
+    <p>Pega aquí la URL del Apps Script. Debe terminar en <code>/exec</code>.</p>
+    <input type="text" id="urlInput" placeholder="https://script.google.com/macros/s/.../exec">
+    <div class="modal-btns">
+      <button class="btn" onclick="closeConfig()">Cancelar</button>
+      <button class="btn primary" onclick="saveConfig()">Guardar y conectar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyQk7U81PvAxBrsxEhVYXufujiPoNK0Ay-rzmUdrHJNS6ab5aP3BHoSxi_kaxRD57i9/exec';
+
+const LS_KEY_URL       = 'stps_api_url';
+const LS_KEY_NAME      = 'stps_user_name';
+const LS_KEY_TOUR_DONE = 'stps_tour_done';
+
+const STATUS_OPTS = ['Pendiente','Llenar','Corregir','Conseguir',
+                     'Tramitar','En proceso','Listo','Disponible'];
+
+let API_URL       = localStorage.getItem(LS_KEY_URL)  || DEFAULT_API_URL;
+let USER_NAME     = localStorage.getItem(LS_KEY_NAME) || '';
+let ITEMS         = [];
+let ACTIVE_FILTER = 'all';
+let CURRENT_STEP  = 0;
+
+window.addEventListener('DOMContentLoaded', () => {
+  const tourDone = localStorage.getItem(LS_KEY_TOUR_DONE) === 'true';
+
+  if (USER_NAME) {
+    const nf = document.getElementById('nameField');
+    if (nf) nf.value = USER_NAME;
+  }
+
+  if (USER_NAME && tourDone) {
+    finishTour(true);
+  }
+
+  if (!API_URL) openConfig();
+
+  setupFilterTabs();
+
+  const field = document.getElementById('nameField');
+  if (field) {
+    field.addEventListener('keydown', e => {
+      if (e.key === 'Enter') nextStep();
+    });
+  }
+});
+
+function showStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.step-dot').forEach(d => d.classList.remove('active', 'done'));
+  const stepEl = document.querySelector(`.step[data-step="${n}"]`);
+  stepEl.classList.add('active');
+  document.querySelectorAll('.step-dot').forEach((d, i) => {
+    if (i < n) d.classList.add('done');
+    else if (i === n) d.classList.add('active');
+  });
+  CURRENT_STEP = n;
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function nextStep() {
+  if (CURRENT_STEP === 0) {
+    const val = document.getElementById('nameField').value.trim();
+    if (!val) {
+      document.getElementById('nameField').focus();
+      document.getElementById('nameField').style.borderColor = 'var(--err-ink)';
+      return;
+    }
+    USER_NAME = val;
+    localStorage.setItem(LS_KEY_NAME, USER_NAME);
+  }
+  if (CURRENT_STEP < 4) showStep(CURRENT_STEP + 1);
+}
+
+function prevStep() {
+  if (CURRENT_STEP > 0) showStep(CURRENT_STEP - 1);
+}
+
+function skipTour() {
+  const val = document.getElementById('nameField').value.trim();
+  if (!val && !USER_NAME) {
+    showStep(0);
+    document.getElementById('nameField').focus();
+    return;
+  }
+  if (val) {
+    USER_NAME = val;
+    localStorage.setItem(LS_KEY_NAME, USER_NAME);
+  }
+  finishTour();
+}
+
+function finishTour(silent = false) {
+  localStorage.setItem(LS_KEY_TOUR_DONE, 'true');
+  document.getElementById('landing').classList.add('hidden');
+  setTimeout(() => {
+    document.getElementById('landing').style.display = 'none';
+  }, 500);
+  document.getElementById('userName').textContent = USER_NAME;
+  loadData();
+}
+
+function showTour() {
+  const landing = document.getElementById('landing');
+  landing.style.display = 'flex';
+  setTimeout(() => landing.classList.remove('hidden'), 10);
+  showStep(1);
+}
+
+function changeUserName() {
+  const nuevo = prompt('Nuevo nombre:', USER_NAME);
+  if (nuevo && nuevo.trim()) {
+    USER_NAME = nuevo.trim();
+    localStorage.setItem(LS_KEY_NAME, USER_NAME);
+    document.getElementById('userName').textContent = USER_NAME;
+  }
+}
+
+function setSyncStatus(state, text) {
+  document.getElementById('syncDot').className = 'sync-dot ' + state;
+  document.getElementById('syncText').textContent = text;
+}
+
+async function loadData() {
+  if (!API_URL) return openConfig();
+  setSyncStatus('loading', 'Cargando desde Google Sheets…');
+  try {
+    const res  = await fetch(API_URL, { method: 'GET' });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Error desconocido');
+    ITEMS = json.items;
+    render();
+    setSyncStatus('ok', `Conectado · ${json.total} ítems · última carga: ${new Date().toLocaleTimeString()}`);
+  } catch (err) {
+    console.error(err);
+    setSyncStatus('error', 'Error: ' + err.message);
+  }
+}
+
+async function updateItem(id, fields) {
+  setSyncStatus('loading', `Guardando ítem #${id}…`);
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({ id, ...fields, responsable: USER_NAME })
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error);
+    const item = ITEMS.find(x => x.id === id);
+    if (item) Object.assign(item, fields, {
+      responsable: USER_NAME,
+      fecha: new Date().toISOString().slice(0,16).replace('T',' ')
+    });
+    render();
+    setSyncStatus('ok', `Guardado ítem #${id} · ${new Date().toLocaleTimeString()}`);
+  } catch (err) {
+    setSyncStatus('error', 'Error al guardar: ' + err.message);
+  }
+}
+
+function groupItems() {
+  const groups = {};
+  ITEMS.forEach(it => {
+    if (!groups[it.nom]) groups[it.nom] = {};
+    if (!groups[it.nom][it.separador]) groups[it.nom][it.separador] = [];
+    groups[it.nom][it.separador].push(it);
+  });
+  return groups;
+}
+
+function isItemDone(it) {
+  return it.estatus === 'Listo' || it.estatus === 'Disponible';
+}
+
+function matchesFilter(it) {
+  if (ACTIVE_FILTER === 'all')       return true;
+  if (ACTIVE_FILTER === 'pendiente') return !isItemDone(it) && it.estatus !== 'Corregir';
+  if (ACTIVE_FILTER === 'corregir')  return it.estatus === 'Corregir';
+  if (ACTIVE_FILTER === 'listo')     return isItemDone(it);
+  return true;
+}
+
+function render() {
+  const groups    = groupItems();
+  const container = document.getElementById('content');
+  container.innerHTML = '';
+
+  renderCajonMap(groups);
+
+  document.getElementById('cnt-all').textContent   = ITEMS.length;
+  document.getElementById('cnt-pend').textContent  = ITEMS.filter(it => !isItemDone(it) && it.estatus !== 'Corregir').length;
+  document.getElementById('cnt-corr').textContent  = ITEMS.filter(it => it.estatus === 'Corregir').length;
+  document.getElementById('cnt-listo').textContent = ITEMS.filter(isItemDone).length;
+
+  const nomClass = {
+    'NOM-017': 'n017', 'NOM-019': 'n019', 'NOM-030': 'n030',
+    'Generales': 'n040', 'Respaldo': 'n050'
+  };
+  const nomTitles = {
+    'NOM-017': 'Equipo de Protección Personal',
+    'NOM-019': 'Comisión de Seguridad e Higiene',
+    'NOM-030': 'Servicios Preventivos de SST',
+    'Generales': 'Documentos Generales',
+    'Respaldo': 'Respaldo Digital + Bitácora'
+  };
+  const order = ['NOM-017','NOM-019','NOM-030','Generales','Respaldo'];
+
+  order.forEach(nom => {
+    if (!groups[nom]) return;
+    const separadores = Object.entries(groups[nom])
+      .map(([s, its]) => [s, its.filter(matchesFilter)])
+      .filter(([_, its]) => its.length > 0);
+    if (separadores.length === 0) return;
+
+    const section = document.createElement('div');
+    section.className = `nom-section ${nomClass[nom]}`;
+    const totalItems = separadores.reduce((s, [_, its]) => s + its.length, 0);
+    const doneItems  = separadores.reduce((s, [_, its]) => s + its.filter(isItemDone).length, 0);
+
+    section.innerHTML = `
+      <div class="nom-head">
+        <span class="nom-tag">${nom}</span>
+        <span class="nom-title">${nomTitles[nom]}</span>
+        <span class="nom-sub">${doneItems} / ${totalItems} listos</span>
+      </div>
+    `;
+    separadores.forEach(([sepName, items]) => {
+      section.appendChild(renderSeparator(nom, sepName, items));
+    });
+    container.appendChild(section);
+  });
+
+  if (container.innerHTML.trim() === '') {
+    container.innerHTML = '<p style="text-align:center;color:var(--muted);padding:40px;font-size:15px;">No hay ítems que coincidan con el filtro.</p>';
+  }
+
+  updateProgress();
+}
+
+function renderSeparator(nom, sepName, items) {
+  const card = document.createElement('div');
+  const allDone = items.every(isItemDone);
+  card.className = `separator-card ${allDone ? 'complete' : ''}`;
+  card.dataset.sep = sepName;
+
+  const m = sepName.match(/^(\S+)\s*·?\s*(.+)$/);
+  const code  = m ? m[1] : '';
+  const label = m ? m[2] : sepName;
+
+  card.innerHTML = `
+    <div class="separator-head" onclick="toggleSep(this.parentElement)">
+      <span class="sep-code">${code}</span>
+      <div class="sep-info">
+        <div class="sep-label">${label}</div>
+        <div class="sep-etiqueta">Etiqueta: "${code} · ${label.toUpperCase()}"</div>
+      </div>
+      <span class="sep-count-tag">${items.filter(isItemDone).length}/${items.length}</span>
+      <span class="sep-toggle">▼</span>
+    </div>
+    <div class="separator-body"></div>
+  `;
+  const body = card.querySelector('.separator-body');
+  items.forEach(item => body.appendChild(renderItem(item)));
+  return card;
+}
+
+function renderItem(item) {
+  const div = document.createElement('div');
+  const done = isItemDone(item);
+  div.className = `item ${done ? 'checked' : ''}`;
+  div.dataset.id = item.id;
+
+  const safeStatus = (item.estatus || '').replace(/\s/g,'.');
+  const optsHtml = STATUS_OPTS.map(o =>
+    `<option value="${o}" ${o === item.estatus ? 'selected' : ''}>${o}</option>`
+  ).join('');
+  const fechaFmt = item.fecha ? formatFecha(item.fecha) : '';
+
+  div.innerHTML = `
+    <div class="item-check" onclick="toggleCheck(${item.id})">${done ? '✓' : ''}</div>
+    <div class="item-body">
+      <div class="item-title">${escape(item.documento)}</div>
+      ${item.descripcion ? `<div class="item-desc">${escape(item.descripcion)}</div>` : ''}
+      ${item.accion ? `<div class="item-action">${escape(item.accion)}</div>` : ''}
+      <div class="item-meta">
+        <span class="status-chip st-${safeStatus}">${item.estatus || '—'}</span>
+        ${item.responsable ? `<span class="meta-text"><span class="meta-label">Por</span> ${escape(item.responsable)}</span>` : ''}
+        ${fechaFmt ? `<span class="meta-text"><span class="meta-label">Actualizado</span> ${fechaFmt}</span>` : ''}
+        ${item.notas ? `<span class="meta-text"><span class="meta-label">Nota</span> ${escape(item.notas)}</span>` : ''}
+      </div>
+      <button class="item-expand-btn" onclick="toggleControls(this.parentElement.parentElement)">＋ Editar / Notas</button>
+      <div class="item-controls">
+        <select class="ctrl-select" data-id="${item.id}" data-field="estatus">
+          ${optsHtml}
+        </select>
+        <input class="ctrl-input wide" type="text" placeholder="Notas…" value="${escape(item.notas || '')}" data-id="${item.id}" data-field="notas">
+        <button class="ctrl-btn primary" onclick="saveItemControls(${item.id})">Guardar</button>
+      </div>
+    </div>
+  `;
+  return div;
+}
+
+function renderCajonMap(groups) {
+  const v = document.getElementById('cajonVisual');
+  v.innerHTML = '';
+  const colors = {
+    'NOM-017':   'var(--accent1)',
+    'NOM-019':   'var(--accent2)',
+    'NOM-030':   'var(--accent3)',
+    'Generales': 'var(--accent4)',
+    'Respaldo':  'var(--accent5)'
+  };
+  const order = ['NOM-017','NOM-019','NOM-030','Generales','Respaldo'];
+  order.forEach(nom => {
+    if (!groups[nom]) return;
+    Object.entries(groups[nom]).forEach(([sepName, items]) => {
+      const code  = (sepName.match(/^(\S+)/) || [])[1] || '';
+      const label = sepName.replace(/^\S+\s*·?\s*/, '');
+      const el = document.createElement('div');
+      el.className = 'cajon-separator';
+      el.style.borderLeftColor = colors[nom];
+      el.innerHTML = `
+        <span class="sep-tag">${code}</span>
+        <span class="sep-name">${label}</span>
+        <span class="sep-count">${items.length} ${items.length === 1 ? 'doc' : 'docs'}</span>
+      `;
+      v.appendChild(el);
+    });
+  });
+}
+
+function toggleSep(card) { card.classList.toggle('open'); }
+
+function toggleCheck(id) {
+  const item = ITEMS.find(x => x.id === id);
+  if (!item) return;
+  const newStatus = isItemDone(item) ? 'Pendiente' : 'Listo';
+  updateItem(id, { estatus: newStatus, notas: item.notas || '' });
+}
+
+function toggleControls(itemEl) {
+  itemEl.classList.toggle('expanded');
+  const btn = itemEl.querySelector('.item-expand-btn');
+  btn.textContent = itemEl.classList.contains('expanded') ? '− Ocultar' : '＋ Editar / Notas';
+}
+
+function saveItemControls(id) {
+  const sel   = document.querySelector(`[data-id="${id}"][data-field="estatus"]`);
+  const notas = document.querySelector(`[data-id="${id}"][data-field="notas"]`);
+  updateItem(id, { estatus: sel.value, notas: notas.value });
+}
+
+function setupFilterTabs() {
+  document.querySelectorAll('.filter-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ACTIVE_FILTER = btn.dataset.filter;
+      render();
+    });
+  });
+}
+
+function updateProgress() {
+  const total = ITEMS.length;
+  const done  = ITEMS.filter(isItemDone).length;
+  const pct   = total > 0 ? Math.round(done / total * 100) : 0;
+  document.getElementById('progressBar').style.width   = pct + '%';
+  document.getElementById('progressCount').textContent = `${done} / ${total}`;
+}
+
+function openConfig() {
+  document.getElementById('urlInput').value = API_URL;
+  document.getElementById('configModal').classList.add('show');
+}
+function closeConfig() {
+  document.getElementById('configModal').classList.remove('show');
+}
+function saveConfig() {
+  const url = document.getElementById('urlInput').value.trim();
+  if (!url || !url.includes('/exec')) {
+    alert('URL inválida. Debe terminar en /exec');
+    return;
+  }
+  API_URL = url;
+  localStorage.setItem(LS_KEY_URL, url);
+  closeConfig();
+  loadData();
+}
+
+function escape(str) {
+  if (str == null) return '';
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+function formatFecha(f) {
+  if (!f) return '';
+  const d = new Date(f);
+  if (isNaN(d)) return f;
+  return d.toLocaleString('es-MX', {
+    month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit'
+  });
+}
+</script>
+</body>
+</html>
